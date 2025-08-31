@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}Register - CryptoTrade Pro{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="auth-card">
+            <!-- Header -->
+            <div class="text-center mb-4">
+                <h1 class="brand-title">
+                    <span class="text-blue">Crypto</span><span class="text-teal">Trade</span> <span class="text-green">Pro</span>
+                </h1>
+                <h2 class="auth-subtitle">Create Your Trading Account</h2>
+                <p class="auth-description">Welcome to our demo cryptocurrency trading platform</p>
+            </div>
+            
+            <!-- Registration Form -->
+            <form method="POST" id="registerForm" novalidate>
+                <!-- Email Address -->
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email Address</label>
+                    <input type="email" 
+                           class="form-control auth-input" 
+                           id="email" 
+                           name="email" 
+                           placeholder="Enter your email"
+                           required>
+                    <div class="form-text">A verification code will be sent to this address</div>
+                    <div class="invalid-feedback"></div>
+                </div>
+                
+                <!-- Username -->
+                <div class="mb-3">
+                    <label for="username" class="form-label">Username</label>
+                    <input type="text" 
+                           class="form-control auth-input" 
+                           id="username" 
+                           name="username" 
+                           placeholder="Choose a unique username"
+                           required>
+                    <div class="invalid-feedback"></div>
+                </div>
+                
+                <!-- First and Last Name -->
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="first_name" class="form-label">First Name</label>
+                        <input type="text" 
+                               class="form-control auth-input" 
+                               id="first_name" 
+                               name="first_name" 
+                               placeholder="First name"
+                               required>
+                        <div class="invalid-feedback"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="last_name" class="form-label">Last Name</label>
+                        <input type="text" 
+                               class="form-control auth-input" 
+                               id="last_name" 
+                               name="last_name" 
+                               placeholder="Last name"
+                               required>
+                        <div class="invalid-feedback"></div>
+                    </div>
+                </div>
+                
+                <!-- Password -->
+                <div class="mb-3">
+                    <label for="password" class="form-label">Password</label>
+                    <div class="password-field">
+                        <input type="password" 
+                               class="form-control auth-input" 
+                               id="password" 
+                               name="password" 
+                               placeholder="Enter your password"
+                               required>
+                        <button type="button" class="password-toggle" onclick="togglePassword('password')">
+                            <i class="fas fa-eye" id="password-icon"></i>
+                        </button>
+                    </div>
+                    <div class="invalid-feedback"></div>
+                </div>
+                
+                <!-- Confirm Password -->
+                <div class="mb-4">
+                    <label for="confirm_password" class="form-label">Confirm Password</label>
+                    <div class="password-field">
+                        <input type="password" 
+                               class="form-control auth-input" 
+                               id="confirm_password" 
+                               name="confirm_password" 
+                               placeholder="Re-type your password"
+                               required>
+                        <button type="button" class="password-toggle" onclick="togglePassword('confirm_password')">
+                            <i class="fas fa-eye" id="confirm_password-icon"></i>
+                        </button>
+                    </div>
+                    <div class="invalid-feedback"></div>
+                </div>
+                
+                <!-- Terms and Conditions -->
+                <div class="mb-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="terms_accepted" name="terms_accepted" required>
+                        <label class="form-check-label" for="terms_accepted">
+                            I accept the <a href="#" class="text-primary">Terms & Conditions</a>
+                        </label>
+                        <div class="invalid-feedback"></div>
+                    </div>
+                </div>
+                
+                <!-- Submit Button -->
+                <button type="submit" class="btn btn-gradient w-100 mb-3">Register</button>
+                
+                <!-- Login Link -->
+                <div class="text-center">
+                    <span class="text-muted">Already have an account? </span>
+                    <a href="{{ url_for('login') }}" class="text-primary">Login here</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    initializeValidation('registerForm');
+});
+</script>
+{% endblock %}
