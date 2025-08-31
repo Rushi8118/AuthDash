@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Login - CryptoTrade Pro{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="auth-card">
+            <!-- Header -->
+            <div class="text-center mb-4">
+                <h1 class="brand-title">
+                    <span class="text-blue">Crypto</span><span class="text-teal">Trade</span> <span class="text-green">Pro</span>
+                </h1>
+                <h2 class="auth-subtitle">Admin Access</h2>
+                <p class="auth-description">
+                    <i class="fas fa-shield-alt text-warning"></i>
+                    Administrative login portal
+                </p>
+            </div>
+            
+            <!-- Admin Login Form -->
+            <form method="POST" id="adminLoginForm" novalidate>
+                <!-- Admin Email -->
+                <div class="mb-3">
+                    <label for="admin_email" class="form-label">
+                        <i class="fas fa-user-shield"></i> Admin Email
+                    </label>
+                    <input type="email" 
+                           class="form-control auth-input" 
+                           id="admin_email" 
+                           name="admin_email" 
+                           placeholder="Enter admin email address"
+                           required>
+                    <div class="invalid-feedback"></div>
+                </div>
+                
+                <!-- Password -->
+                <div class="mb-4">
+                    <label for="password" class="form-label">
+                        <i class="fas fa-lock"></i> Password
+                    </label>
+                    <div class="password-field">
+                        <input type="password" 
+                               class="form-control auth-input" 
+                               id="password" 
+                               name="password" 
+                               placeholder="Enter admin password"
+                               required>
+                        <button type="button" class="password-toggle" onclick="togglePassword('password')">
+                            <i class="fas fa-eye" id="password-icon"></i>
+                        </button>
+                    </div>
+                    <div class="invalid-feedback"></div>
+                </div>
+                
+                <!-- Submit Button -->
+                <button type="submit" class="btn btn-gradient w-100 mb-3">
+                    <i class="fas fa-sign-in-alt"></i> Admin Login
+                </button>
+                
+                <!-- Back to User Login -->
+                <div class="text-center">
+                    <span class="text-muted">Not an admin? </span>
+                    <a href="{{ url_for('login') }}" class="text-primary">User Login</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    initializeValidation('adminLoginForm');
+});
+</script>
+{% endblock %}

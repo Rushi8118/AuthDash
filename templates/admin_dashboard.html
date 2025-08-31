@@ -1,0 +1,359 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - CryptoTrade Pro{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Admin Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="brand-title mb-0">
+                        <span class="text-blue">Crypto</span><span class="text-teal">Trade</span> <span class="text-green">Pro</span>
+                    </h1>
+                    <h2 class="dashboard-welcome">
+                        <i class="fas fa-user-shield text-warning"></i>
+                        Admin Dashboard - {{ user.first_name }}
+                    </h2>
+                </div>
+                <div>
+                    <a href="{{ url_for('admin_users') }}" class="btn btn-outline-info me-2">
+                        <i class="fas fa-users"></i> Manage Users
+                    </a>
+                    <a href="{{ url_for('logout') }}" class="btn btn-outline-light">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Admin Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-6 col-lg-3 mb-3">
+            <div class="dashboard-card">
+                <div class="card-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <h5>Total Users</h5>
+                <p class="mb-0 fs-2 fw-bold text-primary">{{ stats.total_users }}</p>
+                <small class="text-muted">Registered accounts</small>
+            </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-3 mb-3">
+            <div class="dashboard-card">
+                <div class="card-icon">
+                    <i class="fas fa-user-check"></i>
+                </div>
+                <h5>Active Users</h5>
+                <p class="mb-0 fs-2 fw-bold text-success">{{ stats.active_users }}</p>
+                <small class="text-muted">Currently active</small>
+            </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-3 mb-3">
+            <div class="dashboard-card">
+                <div class="card-icon">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+                <h5>New Today</h5>
+                <p class="mb-0 fs-2 fw-bold text-info">{{ stats.new_today }}</p>
+                <small class="text-muted">Registered today</small>
+            </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-3 mb-3">
+            <div class="dashboard-card">
+                <div class="card-icon">
+                    <i class="fas fa-user-shield"></i>
+                </div>
+                <h5>Admin Users</h5>
+                <p class="mb-0 fs-2 fw-bold text-warning">{{ stats.admin_users }}</p>
+                <small class="text-muted">Admin accounts</small>
+            </div>
+        </div>
+    </div>
+    
+    <!-- User Growth Chart -->
+    <div class="row mb-4">
+        <div class="col-lg-8 mb-4">
+            <div class="dashboard-card h-100">
+                <h5 class="mb-3">
+                    <i class="fas fa-chart-line text-success"></i>
+                    User Growth Overview
+                </h5>
+                <div class="text-center py-4">
+                    <canvas id="userGrowthChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4 mb-4">
+            <div class="dashboard-card h-100">
+                <h5 class="mb-3">
+                    <i class="fas fa-chart-pie text-primary"></i>
+                    User Status
+                </h5>
+                <div class="account-summary">
+                    <div class="summary-item">
+                        <span class="label">Active Users</span>
+                        <span class="value text-success">{{ ((stats.active_users / stats.total_users) * 100) | round(1) }}%</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="label">Inactive Users</span>
+                        <span class="value text-warning">{{ (((stats.total_users - stats.active_users) / stats.total_users) * 100) | round(1) }}%</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="label">Admin Users</span>
+                        <span class="value text-info">{{ ((stats.admin_users / stats.total_users) * 100) | round(1) }}%</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="label">Growth Rate</span>
+                        <span class="value text-primary">+{{ stats.growth_rate }}%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Users -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="dashboard-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="mb-0">
+                        <i class="fas fa-clock text-info"></i>
+                        Recent User Registrations
+                    </h5>
+                    <a href="{{ url_for('admin_users') }}" class="btn btn-sm btn-outline-primary">
+                        View All Users
+                    </a>
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="table table-dark table-striped">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Username</th>
+                                <th>Registered</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for recent_user in recent_users %}
+                            <tr>
+                                <td>{{ recent_user.get_full_name() }}</td>
+                                <td>{{ recent_user.email }}</td>
+                                <td>@{{ recent_user.username }}</td>
+                                <td>{{ recent_user.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                <td>
+                                    {% if recent_user.is_active %}
+                                        <span class="badge bg-success">Active</span>
+                                    {% else %}
+                                        <span class="badge bg-warning">Inactive</span>
+                                    {% endif %}
+                                    {% if recent_user.is_admin %}
+                                        <span class="badge bg-warning">Admin</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <button class="btn btn-outline-info" onclick="viewUser({{ recent_user.id }})">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        {% if recent_user.is_active %}
+                                            <button class="btn btn-outline-warning" onclick="toggleUserStatus({{ recent_user.id }}, false)">
+                                                <i class="fas fa-user-slash"></i>
+                                            </button>
+                                        {% else %}
+                                            <button class="btn btn-outline-success" onclick="toggleUserStatus({{ recent_user.id }}, true)">
+                                                <i class="fas fa-user-check"></i>
+                                            </button>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center text-muted">No users found</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- System Info -->
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="dashboard-card">
+                <h5 class="mb-3">
+                    <i class="fas fa-server text-warning"></i>
+                    System Information
+                </h5>
+                <div class="account-summary">
+                    <div class="summary-item">
+                        <span class="label">Database Status</span>
+                        <span class="value text-success">
+                            <i class="fas fa-circle"></i> Online
+                        </span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="label">App Version</span>
+                        <span class="value">v1.0.0</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="label">Last Backup</span>
+                        <span class="value text-muted">Auto-managed</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="label">Uptime</span>
+                        <span class="value text-success">{{ uptime }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 mb-4">
+            <div class="dashboard-card">
+                <h5 class="mb-3">
+                    <i class="fas fa-cogs text-info"></i>
+                    Quick Actions
+                </h5>
+                <div class="d-grid gap-2">
+                    <button class="btn btn-outline-primary" onclick="location.href='{{ url_for('admin_users') }}'">
+                        <i class="fas fa-users-cog"></i> Manage All Users
+                    </button>
+                    <button class="btn btn-outline-info" onclick="exportUserData()">
+                        <i class="fas fa-download"></i> Export User Data
+                    </button>
+                    <button class="btn btn-outline-warning" onclick="viewSystemLogs()">
+                        <i class="fas fa-file-alt"></i> View System Logs
+                    </button>
+                    <button class="btn btn-outline-success" onclick="createAdminUser()">
+                        <i class="fas fa-user-plus"></i> Create Admin User
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// User Growth Chart
+document.addEventListener('DOMContentLoaded', function() {
+    const ctx = document.getElementById('userGrowthChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: {{ growth_labels | safe }},
+            datasets: [{
+                label: 'New Users',
+                data: {{ growth_data | safe }},
+                borderColor: '#4A90E2',
+                backgroundColor: 'rgba(74, 144, 226, 0.1)',
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    labels: {
+                        color: '#ffffff'
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        color: '#ffffff'
+                    },
+                    grid: {
+                        color: 'rgba(255, 255, 255, 0.1)'
+                    }
+                },
+                x: {
+                    ticks: {
+                        color: '#ffffff'
+                    },
+                    grid: {
+                        color: 'rgba(255, 255, 255, 0.1)'
+                    }
+                }
+            }
+        }
+    });
+});
+
+// Admin functions
+function viewUser(userId) {
+    window.location.href = `/admin/user/${userId}`;
+}
+
+function toggleUserStatus(userId, status) {
+    const action = status ? 'activate' : 'deactivate';
+    if (confirm(`Are you sure you want to ${action} this user?`)) {
+        fetch(`/admin/user/${userId}/toggle`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ status: status })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error updating user status');
+            }
+        });
+    }
+}
+
+function exportUserData() {
+    window.location.href = '/admin/export/users';
+}
+
+function viewSystemLogs() {
+    alert('System logs feature coming soon');
+}
+
+function createAdminUser() {
+    const email = prompt('Enter admin email:');
+    if (email) {
+        const password = prompt('Enter admin password:');
+        if (password) {
+            fetch('/admin/create-admin', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ email: email, password: password })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Admin user created successfully');
+                    location.reload();
+                } else {
+                    alert('Error creating admin user: ' + data.message);
+                }
+            });
+        }
+    }
+}
+</script>
+{% endblock %}
